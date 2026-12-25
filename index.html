@@ -6078,19 +6078,26 @@
 </div>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function () {});</script>
 <script>
-window.__tdVer = '2026-12-21-c';
+window.__tdVer = '2026-12-25-pro';
 (function () {
   function show(t) { var el = document.getElementById('loginErr'), ov = document.getElementById('loginOverlay'); if (el && ov && ov.style.display !== 'none') el.textContent = t; }
   window.addEventListener('error', function (e) { show('Error: ' + (e.message || 'script error')); });
   window.addEventListener('unhandledrejection', function (e) { show('Error: ' + ((e.reason && (e.reason.code || e.reason.message)) || 'unknown')); });
-  setTimeout(function () { if (!window.__tdModuleLoaded) show('Login script did not load. Check internet and refresh. If this stays, a site file (for example firebase-config.js) may be missing.'); }, 6000);
+  setTimeout(function () { if (!window.__tdModuleLoaded) show('Login script did not load yet. Please check your internet connection and refresh the page.'); }, 12000);
 })();
 </script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, getDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { firebaseConfig } from './firebase-config.js';
+const firebaseConfig = {
+  apiKey: "AIzaSyDk6KHY1vRqWLE0ARHwUl729sy2spsvMtQ",
+  authDomain: "tradedesk-1ca4f.firebaseapp.com",
+  projectId: "tradedesk-1ca4f",
+  storageBucket: "tradedesk-1ca4f.firebasestorage.app",
+  messagingSenderId: "480006698795",
+  appId: "1:480006698795:web:27ee9319e9eb9131ce776e"
+};
 
 window.__tdModuleLoaded = true;
 const app = initializeApp(firebaseConfig), auth = getAuth(app);
