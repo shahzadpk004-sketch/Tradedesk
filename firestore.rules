@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function role() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+    function isAdmin() { return signedIn() && role() == 'admin'; }
+    function canWrite() { return signedIn() && role() in ['admin', 'operator']; }
+
+    // Each user can read only their own role document. Nobody can write it from the app.
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    // Opening balances: everyone signed in reads, only admin changes
+    match /settings/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    // Party list: operators may add names
+    match /meta/{id} { allow read: if signedIn(); allow write: if canWrite(); }
+    // Audit log: only admin reads; operators can only add entries
+    match /audit/{id} {
+      allow read: if isAdmin();
+      allow create: if canWrite();
+      allow update, delete: if false;
+    }
+    // Entries: viewer reads, operator adds/edits, only admin deletes
+    match /{col}/{id} {
+      allow read: if signedIn() && col in ['deals','hawalas','cashEntries','settlements','udhars','expenses'];
+      allow create, update: if canWrite() && col in ['deals','hawalas','cashEntries','settlements','udhars','expenses'];
+      allow delete: if isAdmin() && col in ['deals','hawalas','cashEntries','settlements','udhars','expenses'];
+    }
+  }
+}
